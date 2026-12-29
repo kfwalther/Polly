@@ -4,11 +4,19 @@ import { StockPieChart, PieChartColors } from './StockPieChart'
 import StockBarChart from './StockBarChart'
 import Checkbox from './Checkbox'
 import { Button } from '@mui/material';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Select from 'react-select';
 import { useParams } from "react-router-dom";
 import PortfolioSummary from './PortfolioSummary';
 import { PortfolioHoldingsTable } from './PortfolioHoldingsTable'
 import { PortfolioMapChart, PortfolioMapSizeSelectOptions, PortfolioMapColorSelectOptions} from './PortfolioMapChart'
+
+const MarketValueBreakdownOptions = [
+    { value: 'ticker', label: 'Holdings' },
+    { value: 'sector', label: 'Sector' },
+    { value: 'industry', label: 'Industry' },
+]
 
 // Defines the Main Page of our app.
 class MainPage extends React.Component {
@@ -20,6 +28,7 @@ class MainPage extends React.Component {
             portfolioSummary: {},
             isIncludeCashBalanceChecked: true,
             isCurrentOnlyChecked: true,
+            marketValueBreakdown: 'ticker',
             portfolioMapSizeSelection: 'marketValue',
             portfolioMapColorSelection: 'revenueGrowthPercentageYoy',
         };
@@ -78,6 +87,12 @@ class MainPage extends React.Component {
         this.setState({ isCurrentOnlyChecked: checked })
     }
 
+    onMarketValueBreakdownChange = (_event, selection) => {
+        if (selection) {
+            this.setState({ marketValueBreakdown: selection })
+        }
+    }
+
     refreshPortfolioMapSize = selection => {
         this.setState({ portfolioMapSizeSelection: selection.value })
     }
@@ -134,7 +149,8 @@ class MainPage extends React.Component {
         this.assignTickerColors()
 
         // Calculate some displayed values based on the current checkbox config.
-        var cashBalance = this.state.equityList.find(s => s.ticker === 'CASH').marketValue
+        var cashEquity = this.state.equityList.find(s => s.ticker === 'CASH')
+        var cashBalance = cashEquity ? parseFloat(cashEquity.marketValue) : 0
         var marketValuePieChart = toUSD(this.state.isIncludeCashBalanceChecked ?
                     this.state.portfolioSummary.totalMarketValue :
                     this.state.portfolioSummary.totalMarketValue - cashBalance)
@@ -147,15 +163,38 @@ class MainPage extends React.Component {
                 <h3 className="header-centered">Portfolio Composition</h3>
                 {/* Put the two pie charts in a div container so they sit horizontally adjacent. */}
                 <div className="charts-container">
-                    <div className="chart-marketvalue">
-                        <StockPieChart
-                            chartData={this.state.equityList}
-                            displayDataset="marketValue"
-                            includeCash={this.state.isIncludeCashBalanceChecked}
-                            title={marketValuePieChart}
-                            titleDesc={"Market Value"}
-                            tickerColors={this.tickerMap}
-                        />
+                    <div className="chart-marketvalue-column">
+                        <div className="chart-breakdown-control">
+                            <span className="chart-breakdown-label">Market Value by</span>
+                            <ToggleButtonGroup
+                                value={this.state.marketValueBreakdown}
+                                exclusive
+                                onChange={this.onMarketValueBreakdownChange}
+                                size="small"
+                                aria-label="Market value breakdown"
+                            >
+                                {MarketValueBreakdownOptions.map(option => (
+                                    <ToggleButton
+                                        key={option.value}
+                                        value={option.value}
+                                        aria-label={option.label}
+                                    >
+                                        {option.label}
+                                    </ToggleButton>
+                                ))}
+                            </ToggleButtonGroup>
+                        </div>
+                        <div className="chart-marketvalue">
+                            <StockPieChart
+                                chartData={this.state.equityList}
+                                displayDataset="marketValue"
+                                includeCash={this.state.isIncludeCashBalanceChecked}
+                                title={marketValuePieChart}
+                                titleDesc={"Market Value"}
+                                tickerColors={this.tickerMap}
+                                groupBy={this.state.marketValueBreakdown}
+                            />
+                        </div>
                     </div>
                     <div className="chart-costbasis">
                         <StockPieChart

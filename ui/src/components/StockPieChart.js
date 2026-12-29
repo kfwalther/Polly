@@ -1,4 +1,5 @@
 import { Chart } from 'react-google-charts';
+import { aggregatePieChartData } from './StockPieChartData'
 
 export const PieChartColors = [
     '#3366cc',
@@ -35,7 +36,7 @@ export const PieChartColors = [
 ]
 
 // Returns a pie chart of stocks, after filtering, with an underlay label in the center of the pie.
-export function StockPieChart({ chartData, displayDataset, includeCash, title, titleDesc, tickerColors }) {
+export function StockPieChart({ chartData, displayDataset, includeCash, title, titleDesc, tickerColors, groupBy = 'ticker' }) {
 
     var orderedColors = []
     // Define the options for this pie chart.
@@ -50,18 +51,17 @@ export function StockPieChart({ chartData, displayDataset, includeCash, title, t
     }
 
     function getFilteredChartData() {
-        // Filter for only non-zero equities.
-        let filtered = chartData.filter(s => (s[displayDataset] > 0.0));
-        if (!includeCash) {
-            filtered = filtered.filter(s => s.equityType !== "Cash");
-        }
-        // Sort the stocks by the dataset being displayed.
-        let sorted = filtered.sort((a, b) => b[displayDataset] - a[displayDataset]);
-        // Create the list of ordered colors based on the tickers.
-        orderedColors = sorted.map(s => tickerColors.get(s.ticker))
+        const groupedData = aggregatePieChartData(chartData, displayDataset, includeCash, groupBy)
+        // Keep the existing ticker palette for the individual-holdings view and
+        // assign a stable palette position to aggregate views.
+        orderedColors = groupedData.map((group, index) =>
+            groupBy === 'ticker' && tickerColors && tickerColors.has(group.label)
+                ? tickerColors.get(group.label)
+                : PieChartColors[index % PieChartColors.length]
+        )
         chartOptions.colors = orderedColors
-        // Put the sorted values in an array, and add a column header.
-        let data = sorted.map(s => [s.ticker, s[displayDataset]])
+        // Put the grouped values in an array, and add a column header.
+        let data = groupedData.map(group => [group.label, group.value])
         data.unshift(['Ticker', 'Displayed Dataset'])
         return data
     }

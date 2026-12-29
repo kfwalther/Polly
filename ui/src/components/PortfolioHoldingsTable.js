@@ -17,6 +17,18 @@ export function PortfolioHoldingsTable({ holdingsData, totalPortfolioValue }) {
                 sortType: 'basic',
             },
             {
+                Header: 'Sector',
+                accessor: 'sector',
+                Cell: props => <>{props.row.original.equityType === 'Cash' ? 'Cash' : (props.value || 'Unclassified')}</>,
+                sortType: 'basic',
+            },
+            {
+                Header: 'Industry',
+                accessor: 'industry',
+                Cell: props => <>{props.row.original.equityType === 'Cash' ? 'Cash' : (props.value || 'Unclassified')}</>,
+                sortType: 'basic',
+            },
+            {
                 Header: 'Market Price',
                 accessor: 'marketPrice',
                 Cell: props => <>{toUSD(props.value)}</>,

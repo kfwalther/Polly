@@ -36,12 +36,51 @@ table {
     position: relative;
 }
 
-.chart-marketvalue,
+.chart-marketvalue-column,
 .chart-costbasis {
     /* Specify these charts should display side-by-side horizontally, within the charts-container. */
     display: inline-block;
     width: 50%;
+    vertical-align: top;
+}
+
+.chart-marketvalue-column {
+    font-size: 14px;
+}
+
+.chart-marketvalue,
+.chart-costbasis {
     height: 750px;
+}
+
+.chart-marketvalue {
+    position: relative;
+    width: 100%;
+}
+
+.chart-breakdown-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+}
+
+.chart-breakdown-label {
+    color: white;
+    white-space: nowrap;
+}
+
+.chart-breakdown-control .MuiToggleButton-root {
+    color: white;
+    border-color: #777;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.chart-breakdown-control .MuiToggleButton-root.Mui-selected,
+.chart-breakdown-control .MuiToggleButton-root.Mui-selected:hover {
+    color: white;
+    background-color: #3366cc;
 }
 
 .chart-marketvalue-label,
