@@ -147,6 +147,7 @@ class MainPage extends React.Component {
     renderStockCharts() {
         // Map ticker names to pie chart colors.
         this.assignTickerColors()
+        const isStockCategory = this.dataCategory === 'stock'
 
         // Calculate some displayed values based on the current checkbox config.
         var cashEquity = this.state.equityList.find(s => s.ticker === 'CASH')
@@ -164,26 +165,28 @@ class MainPage extends React.Component {
                 {/* Put the two pie charts in a div container so they sit horizontally adjacent. */}
                 <div className="charts-container">
                     <div className="chart-marketvalue-column">
-                        <div className="chart-breakdown-control">
-                            <span className="chart-breakdown-label">Market Value by</span>
-                            <ToggleButtonGroup
-                                value={this.state.marketValueBreakdown}
-                                exclusive
-                                onChange={this.onMarketValueBreakdownChange}
-                                size="small"
-                                aria-label="Market value breakdown"
-                            >
-                                {MarketValueBreakdownOptions.map(option => (
-                                    <ToggleButton
-                                        key={option.value}
-                                        value={option.value}
-                                        aria-label={option.label}
-                                    >
-                                        {option.label}
-                                    </ToggleButton>
-                                ))}
-                            </ToggleButtonGroup>
-                        </div>
+                        {isStockCategory ? (
+                            <div className="chart-breakdown-control">
+                                <span className="chart-breakdown-label">Market Value by</span>
+                                <ToggleButtonGroup
+                                    value={this.state.marketValueBreakdown}
+                                    exclusive
+                                    onChange={this.onMarketValueBreakdownChange}
+                                    size="small"
+                                    aria-label="Market value breakdown"
+                                >
+                                    {MarketValueBreakdownOptions.map(option => (
+                                        <ToggleButton
+                                            key={option.value}
+                                            value={option.value}
+                                            aria-label={option.label}
+                                        >
+                                            {option.label}
+                                        </ToggleButton>
+                                    ))}
+                                </ToggleButtonGroup>
+                            </div>
+                        ) : null}
                         <div className="chart-marketvalue">
                             <StockPieChart
                                 chartData={this.state.equityList}
@@ -192,7 +195,7 @@ class MainPage extends React.Component {
                                 title={marketValuePieChart}
                                 titleDesc={"Market Value"}
                                 tickerColors={this.tickerMap}
-                                groupBy={this.state.marketValueBreakdown}
+                                groupBy={isStockCategory ? this.state.marketValueBreakdown : 'ticker'}
                             />
                         </div>
                     </div>
